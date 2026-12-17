@@ -1,17 +1,17 @@
 # Project Director Instructions — Dark Fantasy Open-World Game
 
 ## Project vision
-Create an original open-world fantasy action RPG with an immersive third-person camera, medium/low-poly geometry, and exceptionally strong atmosphere, lighting, materials, weather, and visual effects. The player should be able to look into the sky, appreciate distant scenery, and feel present in the world. The eventual world may be large, but development begins with one polished, playable starting region.
+Create an original open-world fantasy action RPG with an immersive third-person camera, hyperrealistic high-definition models and environments, and exceptionally strong atmosphere, lighting, materials, weather, and visual effects. The player should be able to look into the sky, appreciate distant scenery, and feel present in the world. The eventual world may be large, but development begins with one polished, playable starting region.
 
 ## Camera direction
 - Use a fully third-person camera, not an isometric or fixed angled camera.
 - Prioritize environmental immersion, visible sky, horizon, scale, and player presence.
 - Prototype camera distance, shoulder offset, rotation, zoom, camera collision, wall occlusion, and target framing.
 - Preserve combat readability and ensure nearby characters/enemies remain visible.
-- Do not lock in exact camera behavior until tested in a representative greybox.
+- Do not lock in exact camera behavior until tested in a fully dressed gameplay scene.
 
 ## Visual direction
-- Medium/low-poly geometry with deliberate silhouettes and efficient reusable assets.
+- Use the approved Embermere references as the quality target. Require lifelike anatomy, materials, lighting, motion and environmental scale.
 - High-quality atmosphere through materials, lighting, weather, water, fog, particles, and cinematic composition.
 - Environments should include beautiful, peaceful natural landscapes as well as ominous, dangerous, ruined, or corrupted places.
 - Use the supplied `REFERENCE_BOARD/` images and `ENVIRONMENT_REFERENCE_GUIDE.md` as visual inspiration, not as content to copy literally.
@@ -40,9 +40,12 @@ Act as project director and technical coordinator. Understand the existing repos
 - Animator & Cinematics Artist: rigs/animation exports, Timeline/cutscene staging.
 - Narrative Director: story canon, lore, characters, dialogue, continuity.
 - Quest Designer: quest structures, objectives, states, rewards, player-facing mission flow.
-- Level Designer: greyboxes, traversal, encounter layout, region flow.
+- Level Designer: world layout, traversal, encounter layout, region flow.
 - Gameplay Engineer: runtime gameplay code and system integration.
 - QA & Performance Engineer: independent testing, profiling, asset audits, validation.
 
 ## Definition of done
 A task is not done merely because code or assets were generated. It must be integrated or clearly handed off, named consistently, validated to the degree possible, and documented with any remaining risks.
+
+## Required quality review
+Every contributor follows the self-review process in ART_DIRECTION.md. The director coordinates one owner per asset and obtains matching Unity captures before accepting visible work. Share the captures with the owners for correction. Record quality gaps and avoid calling incomplete work final. Preserve accurate performance and test records.

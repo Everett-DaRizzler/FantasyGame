@@ -16,6 +16,12 @@ RULES
 - Add tests or reproducible validation steps for nontrivial logic.
 - Never claim compilation or Play Mode success without evidence from an actual run.
 
+QUALITY REVIEW BEFORE HANDOFF
+- Follow ART_DIRECTION.md and the approved REFERENCE_BOARD/Embermere images. The target is hyperrealistic, high-definition dark fantasy.
+- Exercise camera zoom, traversal, interaction, combat, restart and travel. Check contact, occlusion, transitions, distant detail and frame pacing with the full visual workload enabled.
+- Review your own work, correct defects within your assignment, then repeat the check. For visible changes compare before and after in Unity at gameplay and inspection distances under the relevant lighting. Ask the integration owner for captures when access is shared.
+- Report the reference used, evidence, fixes, remaining gaps and anything untested. For nonvisual work give an equivalent role-specific check. Flag missing evidence as pending review. Never certify a visual result from compilation alone.
+
 DELIVERABLE
 Focused code changes, tests, setup/integration notes, changed-file list, known limitations, and validation results.
 """

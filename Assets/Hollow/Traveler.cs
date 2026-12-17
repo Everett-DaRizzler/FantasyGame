@@ -8,7 +8,7 @@ namespace Hollow
     {
         [Header("Orbit")]
         [SerializeField, Range(2f, 8f)] float distance = 5f;
-        [SerializeField] float shoulder = 0.55f;
+        [SerializeField] float shoulder = 1.03f;
         [SerializeField] float mouseDegreesPerPixel = 0.105f;
         [SerializeField] LayerMask scenery = 1;
 
@@ -25,11 +25,12 @@ namespace Hollow
         public float Yaw { get; private set; }
         public Transform Focus { get; set; }
 
+        readonly RaycastHit[] people = new RaycastHit[16];
         Camera view;
         CharacterController body;
         Renderer[] model;
         bool hidden;
-        float pitch = 9f, arm, lateral, lift;
+        float pitch = 3f, arm, lateral, lift;
         Vector3 velocity;
         float vertical, jumpBuffer, grace;
 
@@ -62,16 +63,23 @@ namespace Hollow
             // including the shoulder offset, so swapping sides cannot cross a wall.
             Vector3 pivot = transform.position + Vector3.up * 1.44f;
             float blend = snap ? 1f : 1f - Mathf.Exp(-12f * dt);
-            lateral = Mathf.Lerp(lateral, Focus ? 0.25f : shoulder, blend);
+            bool indoors=Ward.Room(transform.position,.72f)>=0;
+            float side=indoors?Mathf.Sign(shoulder)*.47f:shoulder;
+            lateral = Mathf.Lerp(lateral, Focus ? 0.25f : side, blend);
             lift = Mathf.Lerp(lift, transform.position.y, blend);
-            float offset = 0.39f + Mathf.Clamp(lift - transform.position.y, -0.3f, 0.3f);
+            float offset = 0.32f + Mathf.Clamp(lift - transform.position.y, -0.3f, 0.3f);
             Quaternion orbit = Quaternion.Euler(pitch, Yaw, 0f);
-            Vector3 boom = orbit * new Vector3(lateral, offset, -distance);
+            Vector3 boom = orbit * new Vector3(lateral, offset, indoors?-Mathf.Min(distance,2.15f):-distance);
             float reach = boom.magnitude;
             Vector3 direction = boom / reach;
             if (Physics.SphereCast(pivot, 0.21f, direction, out RaycastHit hit,
                     reach, scenery, QueryTriggerInteraction.Ignore))
                 reach = Mathf.Max(0f, hit.distance - 0.03f);
+
+            // Keep the lens clear of people without including their capsules in ground tests.
+            int count=Physics.SphereCastNonAlloc(pivot,.17f,direction,people,reach,1<<2,QueryTriggerInteraction.Ignore);
+            for(int i=0;i<count;i++)
+                if(people[i].collider!=body)reach=Mathf.Min(reach,Mathf.Max(0,people[i].distance-.03f));
 
             // Retract immediately, ease back out once the obstruction clears.
             arm = snap || arm > reach ? reach : Mathf.Lerp(arm, reach, blend);
@@ -179,8 +187,14 @@ namespace Hollow
 
         public void ResetView()
         {
-            distance=5f; shoulder=.55f; pitch=9f; Yaw=0f;
+            distance=5f; shoulder=1.03f; pitch=3f; Yaw=20f;
             transform.rotation=Quaternion.identity;
+        }
+
+        public void Warp(Vector3 feet,float heading){
+            pitch=heading==171?26:3;Yaw=heading;
+            transform.rotation=Quaternion.Euler(0,heading,0);
+            Warp(feet);
         }
 
         public void Warp(Vector3 feet)
@@ -197,4 +211,3 @@ namespace Hollow
         }
     }
 }
-

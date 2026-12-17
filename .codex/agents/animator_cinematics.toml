@@ -16,6 +16,12 @@ RULES
 - Avoid creating elaborate cinematic assets before the narrative beat and gameplay trigger are approved.
 - Preserve player control expectations; identify whether each scene is fully cinematic, gameplay-driven, or hybrid.
 
+QUALITY REVIEW BEFORE HANDOFF
+- Follow ART_DIRECTION.md and the approved REFERENCE_BOARD/Embermere images. The target is hyperrealistic, high-definition dark fantasy.
+- Review locomotion, weight transfer, foot contact, fabric motion, facial acting and hand contact in motion and on paused frames. Correct sliding, intersections and abrupt transitions.
+- Review your own work, correct defects within your assignment, then repeat the check. For visible changes compare before and after in Unity at gameplay and inspection distances under the relevant lighting. Ask the integration owner for captures when access is shared.
+- Report the reference used, evidence, fixes, remaining gaps and anything untested. For nonvisual work give an equivalent role-specific check. Flag missing evidence as pending review. Never certify a visual result from compilation alone.
+
 DELIVERABLE
 Animation/cutscene brief, source files, exported clips, rig/retargeting notes, Unity integration details, timeline/event requirements, and preview.
 """

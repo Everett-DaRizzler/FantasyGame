@@ -62,3 +62,6 @@ When using these references:
 4. Keep gameplay navigation and combat readability intact.
 5. Coordinate with the VFX and Materials & Lighting agents for region-specific weather and surface treatment.
 6. Do not treat the photos as exact asset-generation prompts or as literal level maps.
+
+## Approved Embermere art
+The images in `REFERENCE_BOARD/Embermere/` are the primary visual targets for Unity. Use the valley and harbour maps for geography, the mountain and woodland images for natural scale, and the matched wharf views for the day and night comparison. The original photographs remain supplementary references. Follow the visual review in `ART_DIRECTION.md` before handoff.

@@ -5,12 +5,14 @@ using UnityEngine;
 namespace Hollow
 {
     // A single, passive overlay. The simulation owns every value and input action.
-    public sealed class Folio : MonoBehaviour
+    public sealed partial class Folio : MonoBehaviour
     {
         public string objective, prompt, notice, location, dialogue;
         public float health, enemyHealth, range, noticeTime;
         public bool paused, completed, showHints, locked, warning;
         public Transform target, enemy;
+        public string enemyName;
+        public float enemyHeight=2.55f;
         public Camera view;
 
         static readonly Color Ink = new Color32(10,25,30,255);
@@ -19,8 +21,8 @@ namespace Hollow
         static readonly Color Light = new Color32(255,220,143,255);
         static readonly Color Rose = new Color32(255,124,85,255);
         static readonly Color Haze = new Color32(181,208,200,255);
-        static readonly string[] Keys = {"WASD","Shift","Space","E","LMB","Tab","Esc"};
-        static readonly string[] Hints = {"Move","Sprint","Jump","Use","Strike","Focus","Menu"};
+        static readonly string[] Keys = {"WASD","Shift","Space","E","LMB","Tab","M","N","Esc"};
+        static readonly string[] Hints = {"Move","Sprint","Jump","Use","Strike","Focus","Map","Night","Menu"};
 
         Font body, title;
         Texture2D rightFade, leftFade, veil, floor;
@@ -64,6 +66,7 @@ namespace Hollow
         void OnDestroy()
         {
             if (title && title!=body) Destroy(title);
+            if(relief) Destroy(relief);
             Destroy(leftFade); Destroy(rightFade);
             Destroy(veil); Destroy(floor);
         }
@@ -178,7 +181,7 @@ namespace Hollow
             if (enemy && enemy.gameObject.activeInHierarchy && enemyHealth>0 &&
                 (enemy.position-view.transform.position).sqrMagnitude<14*14)
             {
-                Vector3 e=view.WorldToViewportPoint(enemy.position+Vector3.up*2.55f);
+                Vector3 e=view.WorldToViewportPoint(enemy.position+Vector3.up*enemyHeight);
                 if (e.z>0 && e.x>0 && e.x<1 && e.y>0 && e.y<1)
                 {
                     near=true;
@@ -186,6 +189,7 @@ namespace Hollow
                     Fill(x-91,y-25,182,52,Ink,.7f,veil);
                     Fill(x-54,y-4,108,8,Ink);
                     Fill(x-53,y-3,106*Mathf.Clamp01(enemyHealth),6,warning?Rose:new Color(.82f,.44f,.82f));
+                    if(!warning)Text(enemyName,x-94,y-33,188,25,16,Ivory,TextAnchor.MiddleCenter,true);
                     if (locked)
                     {
                         Gem(x-62,y,5,Light); Gem(x+62,y,5,Light);
@@ -327,7 +331,7 @@ namespace Hollow
             Binding(x,y+35,"Scroll","Camera distance");
             Binding(x,y+70,"Q","Swap shoulder");
             Binding(x,y+105,"R","Toggle weather");
-            Binding(x,y+140,"H","Toggle hints");
+            Binding(x,y+140,"M / H","World map / hints");
             Binding(x,y+175,"B","Return to trail");
             Fill(mx-270,my+159,540,1,Brass,.44f);
             Gem(mx,my+159,5,Brass);
@@ -347,16 +351,11 @@ namespace Hollow
             var oldContent=GUI.contentColor;
             GUI.contentColor=Color.white;
             alpha=1;
-            if (paused) Pause();
-            else
-            {
-                Header();
-                Markers();
-                Prompts();
-            }
+            if(MapOpen) DrawMap();
+            else if (paused) Pause();
+            else { Header(); Markers(); Prompts(); }
             GUI.contentColor=oldContent;
             GUI.color=oldColor;
         }
     }
 }
-

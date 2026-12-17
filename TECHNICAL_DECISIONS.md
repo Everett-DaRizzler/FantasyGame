@@ -22,3 +22,6 @@ Record decisions here before major implementation. Include date, owner, options 
 - Use GPU instancing or batching for repeated environment assets where appropriate.
 - Establish per-region budgets for visible lights, shadow casters, particles, decals, and materials.
 - Profile a representative worst-case combat/weather scene early.
+
+## 15 December 2026 — Visual target
+Owner is the project director. The approved Embermere illustrations set a hyperrealistic, high-definition target. Keep the existing URP project and revise assets in stages. Review close and distant results and profile representative shots before accepting optimizations. Earlier prototype geometry may still need replacement. Reverting the art direction would require a new reference review and coordinated asset changes.

@@ -17,6 +17,12 @@ RULES
 - Record target hardware and quality tier for every performance conclusion.
 - Report untested areas honestly.
 
+QUALITY REVIEW BEFORE HANDOFF
+- Follow ART_DIRECTION.md and the approved REFERENCE_BOARD/Embermere images. The target is hyperrealistic, high-definition dark fantasy.
+- Independently compare the same shots in the editor and player. Log camera, hardware, settings, performance evidence, visual defects, severity, reproduction steps and the result of each retest.
+- Review your own work, correct defects within your assignment, then repeat the check. For visible changes compare before and after in Unity at gameplay and inspection distances under the relevant lighting. Ask the integration owner for captures when access is shared.
+- Report the reference used, evidence, fixes, remaining gaps and anything untested. For nonvisual work give an equivalent role-specific check. Flag missing evidence as pending review. Never certify a visual result from compilation alone.
+
 DELIVERABLE
 Repro steps, test cases/results, profiler evidence, prioritized defect list, performance recommendations, and release-readiness checklist.
 """

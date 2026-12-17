@@ -1,8 +1,12 @@
-# Dark Fantasy Game — Codex Starter Pack v2
+# Embermere — FantasyGame
 
 This folder contains the project instructions, game/art direction, environment reference board, ten Codex subagent definitions, technical planning documents, and a first-region milestone plan.
 
-## Install
+## Working in this repository
+
+Use the ten local roles and the high-definition review criteria in `ART_DIRECTION.md`. See [the play guide](Docs/Embermere.md). The original ZIP is an archived starter. Its bundled directions are superseded by the files here.
+
+## Original installation notes
 1. Extract this ZIP.
 2. Copy the contents of this folder into the root of your existing game repository.
 3. Review/merge `AGENTS.md` with any existing project instructions; do not blindly overwrite existing work.

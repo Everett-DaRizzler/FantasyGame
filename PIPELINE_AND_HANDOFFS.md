@@ -69,3 +69,6 @@ Every agent-to-agent request should include:
 
 ## Concurrency rule
 Do not have two agents edit the same Unity scene, prefab, script, or Blender source file at once. Have one agent own integration and ask others for isolated assets/specifications.
+
+## Visual review
+Include the reference, matching before and after views, actual checks and remaining issues with each handoff. Ask the integration owner to capture a shared Unity run, then return it to the responsible agents for self-review. QA should repeat the most important checks independently.

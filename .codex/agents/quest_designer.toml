@@ -15,6 +15,12 @@ For each quest document: ID, title, premise, starting trigger, prerequisites, ob
 - Include a short player-facing summary and a production checklist.
 - Keep quests completable without requiring unavailable systems or assets.
 
+QUALITY REVIEW BEFORE HANDOFF
+- Follow ART_DIRECTION.md and the approved REFERENCE_BOARD/Embermere images. The target is hyperrealistic, high-definition dark fantasy.
+- Play or trace every state and recovery path. Verify believable staging, readable objectives, NPC and prop continuity and legibility through darkness, rain and fog.
+- Review your own work, correct defects within your assignment, then repeat the check. For visible changes compare before and after in Unity at gameplay and inspection distances under the relevant lighting. Ask the integration owner for captures when access is shared.
+- Report the reference used, evidence, fixes, remaining gaps and anything untested. For nonvisual work give an equivalent role-specific check. Flag missing evidence as pending review. Never certify a visual result from compilation alone.
+
 DELIVERABLE
 Quest design documents, dialogue hooks, state diagrams, required asset lists, implementation notes, and playtest acceptance criteria.
 """

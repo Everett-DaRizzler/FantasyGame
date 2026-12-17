@@ -11,8 +11,10 @@ namespace Hollow
     {
         Traveler hero;
         Figures player, keeper, stag;
-        Transform foe, shrine;
+        Transform foe, shrine, trail;
         Weather weather;
+        Wilds wilds;
+        bool waitForRelease;
         Camera view;
         Light hearth;
         Material ember;
@@ -34,18 +36,19 @@ namespace Hollow
             return fig;
         }
         void Start(){
-            view=GetComponent<Camera>();view.fieldOfView=57;view.farClipPlane=540;
+            view=GetComponent<Camera>();view.fieldOfView=54;view.farClipPlane=8500;
             var sun=FindAnyObjectByType<Light>();
             sun.transform.rotation=Quaternion.Euler(33,-42,0);
             sun.useColorTemperature=false;
             RenderSettings.sun=sun;
             RenderSettings.skybox=new Material(Resources.Load<Shader>("HighSky"));
             new Valley().Build();
-            player=Actor("Wayfarer",0,-6,-27,0);
+            trail=new GameObject("Lantern road waypoint").transform;
+            player=Actor("Wayfarer",0,-26,-127,20);
             keeper=Actor("Iven",1,-13.95f,-3,188);
-            stag=Actor("The Thornhart",2,-13,28,180);
+            stag=Actor("The Thornhart",2,Valley.Road(Valley.HuntZ),Valley.HuntZ,180);
             foe=stag.transform.parent; den=foe.position;
-            shrine=new GameObject("Beacon").transform; shrine.position=Valley.At(9,54);
+            shrine=new GameObject("Beacon").transform; shrine.position=Valley.At(Valley.Road(Valley.BeaconZ),Valley.BeaconZ);
             hero=player.transform.parent.gameObject.AddComponent<Traveler>();
             spawn=hero.transform.position;
             Physics.SyncTransforms();
@@ -53,24 +56,13 @@ namespace Hollow
             view.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>().antialiasing=UnityEngine.Rendering.Universal.AntialiasingMode.FastApproximateAntialiasing;
             weather=new GameObject("Mountain weather").AddComponent<Weather>();
             weather.Init(hero.transform,sun);
+            Residents.Build(hero.transform);
+            new GameObject("Woods and meadows").AddComponent<Woodland>().Init(hero.transform);
             ember=new Material(Shader.Find("Universal Render Pipeline/Lit"));
             ember.EnableKeyword("_EMISSION");
-            var jewel=GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            jewel.name="Beacon glass"; jewel.GetComponent<Collider>().enabled=false;
-            jewel.transform.SetParent(shrine,false);jewel.transform.localPosition=Vector3.up*1.58f;
-            jewel.transform.localScale=new Vector3(.48f,.83f,.48f);
-            jewel.GetComponent<Renderer>().sharedMaterial=ember;
+            Votive.Beacon(shrine,ember);
             hearth=shrine.gameObject.AddComponent<Light>();hearth.type=LightType.Point;
             hearth.range=8;hearth.color=amber;
-            for(int i=0;i<3;i++){
-                var tier=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                tier.transform.SetParent(shrine,false);
-                tier.transform.localPosition=Vector3.up*(.16f+.37f*i);
-                float width=i==1?.6f:1.04f;
-                tier.transform.localScale=new Vector3(width,.22f,width);
-                var m=new Material(ember);m.color=new Color(.23f,.32f,.34f);
-                tier.GetComponent<Renderer>().sharedMaterial=m;
-            }
             Ignite(false);
             Begin();
         }
@@ -102,6 +94,9 @@ namespace Hollow
             crossing=gameObject.AddComponent<Crossing>();crossing.Init();
             iv=keeper.transform.parent;
             ui=gameObject.AddComponent<Folio>();ui.view=view;ui.showHints=true;
+            ui.PrepareAtlas();
+            wilds=gameObject.AddComponent<Wilds>();
+            wilds.Init(hero.transform);
             ui.enemy=foe;
             warning=Ribbon("Warning • fracture",violet,.065f,true);
             arc=Ribbon("Sun sweep",amber,.065f,false);
@@ -109,17 +104,8 @@ namespace Hollow
             chime=Tone(659,1f,1.01f);rush=Tone(330,.25f,.25f);
             thud=Tone(136,.32f,.21f);growl=Tone(67,.85f,1.8f);
             bloom=new GameObject("Starbloom").transform;
-            bloom.position=Valley.At(-6.4f,10);
-            for(int i=0;i<7;i++){
-                var bud=GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                bud.transform.SetParent(bloom,false);bud.GetComponent<Collider>().enabled=false;
-                bud.transform.localRotation=Quaternion.Euler(0,i*51,0)*Quaternion.Euler(40,0,0);
-                bud.transform.position=bloom.position+Vector3.up*.32f+bud.transform.up*.23f;
-                bud.transform.localScale=new Vector3(.1f,.48f,.15f);
-                var mat=new Material(ember);mat.color=new Color(.15f,.76f,.68f);
-                mat.SetColor("_EmissionColor",new Color(.1f,1.1f,.93f));
-                bud.GetComponent<Renderer>().sharedMaterial=mat;
-            }
+            bloom.position=Valley.At(-20,10);
+            Votive.Flower(bloom,ember);
             CursorMode();
             Notify("E M B E R M E R E",4);
         }
@@ -146,7 +132,7 @@ namespace Hollow
         }
         void Notify(string text,float seconds=3){ui.notice=text;banner=seconds;}
         void CursorMode(){
-            hero.Frozen=paused||line!=0;
+            hero.Frozen=paused||ui.MapOpen||line!=0;
             Cursor.lockState=hero.Frozen?CursorLockMode.None:CursorLockMode.Locked;
             Cursor.visible=hero.Frozen;
         }
@@ -156,6 +142,19 @@ namespace Hollow
         }
         void Pause(bool value){
             paused=ui.paused=value;Time.timeScale=value?0:originalTime;CursorMode();
+        }
+        void CloseChart(int stop){
+            ui.CloseMap();
+            Time.timeScale=originalTime;
+            waitForRelease=true;
+            CursorMode();
+            if(stop<0)return;
+            // Clear stale attack arcs and locks without advancing the story.
+            ResetFight();
+            hero.Warp(Journey.Stop(stop,out float yaw),yaw);
+            wilds.Travel();
+            Notify(Journey.Names[stop]);
+            ShowObjective();
         }
         void ResetFight(){
             windUp=backlash=swing=hurt=flash=enemyStride=0;
@@ -169,14 +168,15 @@ namespace Hollow
             bloom.gameObject.SetActive(true);herb=false;
             foe.gameObject.SetActive(true);weather.Storm=false;
             Ignite(false);hp=100;ResetFight();
-            hero.ResetView();
-            hero.Warp(spawn);Notify("A new journey begins");
+            weather.Dawn();hero.ResetView();
+            hero.Warp(spawn);wilds.ResetAll();Notify("A new journey begins");
         }
         void ReturnToShore(bool defeated){
             ResetFight();
             if(defeated)hp=100;
             var safe=stage==Quest.FindKeeper?spawn:Valley.At(-16,9)+Vector3.up*.15f;
-            hero.Warp(safe);
+            hero.Warp(safe,stage==Quest.Home?170f:stage==Quest.FindKeeper?20f:0f);
+            wilds.Travel();
             Notify(defeated?"Iven's flame draws you back to the village.":"Back on the lantern road");
         }
 
@@ -184,14 +184,14 @@ namespace Hollow
             hero.Face(iv.position);
             if(stage==Quest.FindKeeper){
                 line++;
-                if(line==1)ui.dialogue="See that empty arch across the water? My sister steers the last ferry home by its light. Tonight the Thornhart stole the flame.";
+                if(line==1)ui.dialogue="The north arch has gone dark. My sister steers the last ferry home by its light. The Thornhart stole the flame.";
                 if(line==2)ui.dialogue="Follow the lanterns north. Jump as the violet ring thickens, or sprint clear. Take the flame to the arch, then come back to me.";
                 if(line>=3){
                     stage=Quest.Hunt;weather.Storm=true;line=0;ui.dialogue=null;
                     Sound(chime);Notify("Follow the west shore   /   Tab to focus",4);
                 }
             } else if(stage==Quest.Home){
-                if(line==0){line=1;ui.dialogue="There! Her green sail, just past the point. Take my brass sun as a token. You’ll always find a hearth here.";}
+                if(line==0){line=1;ui.dialogue="The light’s back. My sister can steer for home now. Take my brass sun as a token. You’ll always find a hearth here.";}
                 else{
                     stage=Quest.Complete;line=0;ui.dialogue=null;hp=100;
                     Sound(chime,1.5f);Notify("The Last Lantern   /   Brass Sun earned",7);
@@ -199,7 +199,7 @@ namespace Hollow
             } else if(line==0){
                 line=1;
                 ui.dialogue=stage==Quest.Complete?"A thousand thanks, wayfarer. Rest here as long as you like.":
-                   stage==Quest.Hunt?"Look for a starbloom by the bell tower. It will mend you. The Thornhart waits beyond it.":"Set the flame in the stone at the north arch. We still have time.";
+                   stage==Quest.Hunt?(herb?"Follow the brass lanterns north to the Thornhart.":"Look for a starbloom by the bell tower. It will mend you. The Thornhart waits beyond it."):"Set the flame in the stone at the north arch. We still have time.";
             } else {line=0;ui.dialogue=null;}
             CursorMode();
         }
@@ -214,10 +214,21 @@ namespace Hollow
                 Notify("The beacon burns again",4);
             }
         }
+        void Wounded(int damage){
+            hp-=damage;hurt=1;Sound(thud,.8f);
+            if(hp<=0)ReturnToShore(true);
+        }
+        Transform Combatant(float range){
+            if(hero.Focus &&
+               (hero.Focus==foe?stage==Quest.Hunt:wilds.Health(hero.Focus)>0))return Flat(Feet,hero.Focus.position)<=range?hero.Focus:null;
+            if(stage==Quest.Hunt&&Flat(Feet,foe.position)<=range)return foe;
+            return wilds.Target(range);
+        }
         void Strike(){
             if(swinging)return;
             swinging=true;resolved=false;swing=0;Sound(rush);
-            if(stage==Quest.Hunt&&Flat(Feet,foe.position)<4.8f)hero.Face(foe.position);
+            var target=Combatant(4.8f);
+            if(target)hero.Face(target.position);
         }
         void Fight(float dt){
             hurt=Mathf.Max(0,hurt-dt*3);flash=Mathf.Max(0,flash-dt*4);
@@ -227,7 +238,20 @@ namespace Hollow
                 swing+=dt/Swing;
                 if(!resolved&&swing>=.44f){
                     resolved=true;
-                    if(stage==Quest.Hunt&&d<Reach&&Mathf.Abs(foe.position.y-Feet.y)<2.5f&&
+                    var target=Combatant(Reach);
+                    if(target&&target!=foe){
+                        hero.Face(target.position);
+                        float before=wilds.Health(target);
+                        string name=wilds.Title(target);
+                        wilds.Strike(target,18);
+                        float after=wilds.Health(target);
+                        if(after<before)Sound(thud,1.35f);
+                        if(after<=0){
+                            hero.Focus=null;
+                            Notify(name+" defeated",1.9f);
+                        }
+                    }
+                    else if(target==foe&&stage==Quest.Hunt&&d<Reach&&Mathf.Abs(foe.position.y-Feet.y)<2.5f&&
                        !Physics.Linecast(Feet+Vector3.up,foe.position+Vector3.up,1,QueryTriggerInteraction.Ignore)){
                         hero.Face(foe.position);flash=1;spirit=Mathf.Max(0,spirit-(windUp>0?9:18));Sound(thud,1.6f);
                         if(spirit<=0){
@@ -249,7 +273,7 @@ namespace Hollow
                 }
             }
             if(stage!=Quest.Hunt)return;
-            if(d>17)hero.Focus=null;
+            if(d>17&&hero.Focus==foe)hero.Focus=null;
             recovery-=dt;
             var prev=foe.position;
             if(windUp>0){
@@ -286,9 +310,27 @@ namespace Hollow
             enemyStride=Flat(prev,foe.position)/Mathf.Max(.0001f,dt);
         }
 
+        // Near-field ambient occlusion at boot contact, independent of the shadow cascade.
+        void LateUpdate(){
+            Shader.SetGlobalVector("_Boots",Feet);
+            Shader.SetGlobalVector("_KeeperFeet",iv.position);
+            Shader.SetGlobalVector("_HartFeet",foe.gameObject.activeSelf?foe.position:Vector3.down*300);
+        }
         void Update(){
             var k=Keyboard.current;var m=Mouse.current;var g=Gamepad.current;
             bool cancel=k?.escapeKey.wasPressedThisFrame==true||g?.startButton.wasPressedThisFrame==true;
+            bool mapKey=k?.mKey.wasPressedThisFrame==true;
+            if(ui.MapOpen){
+                int destination=mapKey||cancel?-2:ui.ReadMap();
+                if(destination!=-1)CloseChart(destination);
+                return;
+            }
+            if(mapKey&&!paused&&line==0){
+                ui.OpenMap(Feet);
+                Time.timeScale=0;
+                CursorMode();
+                return;
+            }
             if(cancel){
                 if(line!=0){line=0;ui.dialogue=null;CursorMode();}
                 else Pause(!paused);
@@ -309,20 +351,28 @@ namespace Hollow
             bool use=k?.eKey.wasPressedThisFrame==true||g?.buttonWest.wasPressedThisFrame==true;
             if(use)Interact();
             if(line==0){
+                if(hero.Focus && hero.Focus!=foe && (wilds.Health(hero.Focus)<=0||Flat(Feet,hero.Focus.position)>18))
+                    hero.Focus=null;
                 if(k?.rKey.wasPressedThisFrame==true||g?.dpad.up.wasPressedThisFrame==true) weather.Storm=!weather.Storm;
                 if(k?.hKey.wasPressedThisFrame==true||g?.dpad.down.wasPressedThisFrame==true) ui.showHints=!ui.showHints;
                 if(k?.bKey.wasPressedThisFrame==true||g?.selectButton.wasPressedThisFrame==true) ReturnToShore(false);
-                if(Feet.y<-.48f||Feet.x< -43||Feet.x>46||Feet.z< -44||Feet.z>70)ReturnToShore(false);
+                if(Feet.y<-.48f||Feet.x< -1300||Feet.x>2300||Feet.z< -1800||Feet.z>2700)ReturnToShore(false);
                 if(k?.tabKey.wasPressedThisFrame==true||g?.rightStickButton.wasPressedThisFrame==true){
                     if(hero.Focus)hero.Focus=null;
-                    else if(stage==Quest.Hunt&&Flat(Feet,foe.position)<17)hero.Focus=foe;
-                    else Notify("No hostile spirit nearby",1.75f);
+                    else {
+                        hero.Focus=Combatant(17);
+                        if(!hero.Focus)Notify("No target nearby",1.75f);
+                    }
                 }
-                if(m?.leftButton.isPressed==true||g?.rightTrigger.isPressed==true){
-                    if(Cursor.lockState!=CursorLockMode.Locked)CursorMode();
+                bool padAttack=g?.rightTrigger.isPressed==true;
+                bool held=m?.leftButton.isPressed==true||padAttack;
+                if(!held)waitForRelease=false;
+                if(held&&!waitForRelease){
+                    if(!padAttack&&Cursor.lockState!=CursorLockMode.Locked)CursorMode();
                     else Strike();
                 }
                 Fight(dt);
+                wilds.Tick(dt,Wounded);
             }
             banner-=dt;
             ui.noticeTime=Mathf.Clamp01(banner);
@@ -337,22 +387,34 @@ namespace Hollow
         }
         void ShowObjective(){
             crossing.Sail(stage>=Quest.Home,ui.completed,hero.transform,view);
-            ui.location=Feet.z< -12?"The South Pass":Feet.z<15?"Embermere":Feet.z<43?"Thornwater":"The High Beacon";
+            ui.location=Journey.Region(Feet);
             ui.completed=stage==Quest.Complete;ui.health=hp/100;
-            ui.enemyHealth=stage==Quest.Hunt?spirit/100:0;ui.locked=hero.Focus!=null;ui.warning=windUp>0;
+            ui.enemy=Combatant(17);
+            bool hart=ui.enemy==foe;
+            ui.enemyHealth=hart?spirit/100:wilds.Health(ui.enemy);
+            ui.enemyName=hart?"Thornhart":wilds.Title(ui.enemy);
+            ui.enemyHeight=hart?2.55f:ui.enemy?ui.enemy.GetComponent<CapsuleCollider>().height+.42f:0;
+            ui.locked=hero.Focus!=null&&hero.Focus==ui.enemy;
+            ui.warning=hart?windUp>0:wilds.Windup(ui.enemy)>0;
             ui.target=stage==Quest.Hunt?foe:stage==Quest.Rekindle?shrine:iv;
             ui.range=Vector3.Distance(Feet,ui.target.position);
+            if(ui.range>85 && Feet.x<520 && Feet.z<1555 && Mathf.Abs(Feet.z-ui.target.position.z)>45){
+                float z=Mathf.MoveTowards(Feet.z,ui.target.position.z,36);
+                trail.position=Valley.At(Valley.Road(z),z);
+                ui.target=trail;
+            }
             ui.objective=stage switch{
                 Quest.FindKeeper=>"Speak to Iven in the village.",
                 Quest.Hunt=>"Defeat the Thornhart on the west shore.",
-                Quest.Rekindle=>"Light the beacon at the north arch.",
-                Quest.Home=>"Return to Iven at the village.",
+                Quest.Rekindle=>"Follow the west trail to the beacon.",
+                Quest.Home=>"Return to Iven by the west road or [B].",
                 _=>""
             };
             ui.prompt=Flat(Feet,iv.position)<3.3f?"[E]   Speak with Iven":
              !herb&&Flat(Feet,bloom.position)<2.4f?"[E]   Gather starbloom":
              Flat(Feet,shrine.position)<3.5f&&stage==Quest.Rekindle?"[E]   Return the flame":
-             Flat(Feet,foe.position)<9&&stage==Quest.Hunt&&!hero.Focus?"[Tab]   Focus     /     Hold left click to strike":
+             stage==Quest.FindKeeper&&Flat(Feet,foe.position)<11?"Speak to Iven on Bell Lane to begin the hunt.":
+             ui.enemy && Flat(Feet,ui.enemy.position)<9&&!hero.Focus?"[Tab]   Focus     /     Hold left click to strike":
              null;
         }
     }

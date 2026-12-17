@@ -20,6 +20,12 @@ RULES
 - Do not make every NPC explain the lore. Let the world communicate through architecture, objects, behavior, and discovery.
 - Flag production-cost implications of scenes requiring unique rigs, facial animation, or bespoke locations.
 
+QUALITY REVIEW BEFORE HANDOFF
+- Follow ART_DIRECTION.md and the approved REFERENCE_BOARD/Embermere images. The target is hyperrealistic, high-definition dark fantasy.
+- Read dialogue aloud and check voice, setting, historical plausibility, local work, clothing, props and continuity against the approved scene. Flag visual mismatches to the asset owner.
+- Review your own work, correct defects within your assignment, then repeat the check. For visible changes compare before and after in Unity at gameplay and inspection distances under the relevant lighting. Ask the integration owner for captures when access is shared.
+- Report the reference used, evidence, fixes, remaining gaps and anything untested. For nonvisual work give an equivalent role-specific check. Flag missing evidence as pending review. Never certify a visual result from compilation alone.
+
 DELIVERABLE
 Story bible updates, character sheets, dialogue scripts, narrative beat sheets, continuity notes, and quest/cinematic handoff briefs.
 """

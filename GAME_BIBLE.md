@@ -3,7 +3,7 @@
 ## High-level vision
 - Genre: open-world fantasy action RPG with dark-fantasy elements.
 - Camera: immersive third-person perspective. The player should see the sky, horizon, surrounding landscape, and distant scenery. Camera distance, shoulder offset, rotation, zoom, collision, and occlusion behavior are open prototype decisions.
-- Geometry: medium/low-poly, deliberate silhouettes, efficient modular assets.
+- Geometry: high-definition characters, architecture and scenery with lifelike scale and believable construction.
 - Presentation: exceptional environmental atmosphere, lighting, weather, wet surfaces, puddles, fog, particles, water, fire, magical effects, and cinematic composition.
 - World: multiple regions with distinct visual identities, including beautiful natural places, peaceful settlements, mysterious landscapes, and dangerous or corrupted areas.
 - Scope strategy: build one compact starting region as a vertical slice before expanding.
@@ -14,7 +14,7 @@
 3. Strong atmosphere and lighting without sacrificing combat readability.
 4. Region-specific palettes, weather, architecture, flora, geology, and effects.
 5. Environmental storytelling through landmarks, ruins, props, settlements, and spatial composition.
-6. Medium/low-poly geometry elevated by excellent materials, lighting, weather, and VFX.
+6. Hyperrealistic models, physically based material response and convincing movement in every light and weather condition.
 
 ## Environment inspiration
 Use the three images in `REFERENCE_BOARD/` as broad inspiration:

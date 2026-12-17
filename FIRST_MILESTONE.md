@@ -9,15 +9,15 @@
 
 ## Phase 1: lock the visual and technical target
 - Create a small art bible using `ART_DIRECTION.md` and `REFERENCE_BOARD/`.
-- Prototype the third-person camera using primitive geometry and a simple player capsule.
+- Test the third-person camera with a high-definition player model and its invisible collision capsule.
 - Test camera distance, shoulder offset, rotation, zoom, collision, wall occlusion, and scenic framing.
 - Prototype one valley vista with visible sky, distant mountains, layered terrain, and a winding water feature.
 - Prototype one wet stone surface, puddle, rain, fog, and representative lighting.
 - Profile the result before scaling up.
 
-## Phase 2: greybox the region
+## Phase 2: establish the region
 - Define region boundary, settlement, main route, optional routes, landmark silhouettes, encounter spaces, and one interior/dungeon.
-- Use greybox geometry first; test third-person traversal, camera collision, navigation, combat space, and pacing.
+- Use the intended scale and high-definition assets to test third-person traversal, camera collision, navigation, combat space, and pacing.
 - Preserve scenic viewpoints and ensure distant landmarks are visible and meaningful.
 
 ## Phase 3: prove the gameplay loop
@@ -29,10 +29,10 @@
 - A reward or progression beat.
 - Save/persistence decision.
 
-## Phase 4: replace greybox with art
+## Phase 4: complete the high-definition art pass
 - Build a modular asset kit.
 - Create hero assets and region-specific props.
-- Add materials, lighting, VFX, animation, and audio placeholders.
+- Integrate finished materials, lighting, effects, animation and sound. Check them against the approved references.
 - Integrate assets incrementally; avoid a giant end-of-phase import.
 
 ## Phase 5: validation
